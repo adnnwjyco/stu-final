@@ -35,6 +35,11 @@ body {
     background-color: var(--color-canvas-soft);
 }
 
+@keyframes toast-bar {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+
 .tnum {
     font-feature-settings: "tnum";
 }

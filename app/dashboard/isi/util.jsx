@@ -19,6 +19,10 @@ export const KELAS_TOMBOL_KECIL =
     "inline-flex items-center justify-center px-3 py-1.5 text-[13px] font-normal leading-none text-primary bg-canvas border border-primary-subdued hover:bg-primary-subdued/40 hover:cursor-pointer rounded-full transition-colors duration-200 disabled:opacity-60";
 export const KELAS_TOMBOL_DANGER =
     "inline-flex items-center justify-center px-3 py-1.5 text-[13px] font-normal leading-none text-ruby bg-canvas border border-rose-200 hover:bg-rose-50 hover:cursor-pointer rounded-full transition-colors duration-200 disabled:opacity-60";
+export const KELAS_TOMBOL_SEKUNDER =
+    "inline-flex items-center justify-center gap-2 px-4 py-2 text-[15px] font-normal leading-none text-primary bg-canvas border border-primary-subdued hover:bg-primary-subdued/20 hover:cursor-pointer rounded-full transition-colors duration-200 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+export const KELAS_TOMBOL_ICON_DANGER =
+    "inline-flex items-center justify-center w-9 h-9 text-ruby bg-canvas border border-rose-200 hover:bg-rose-50 hover:cursor-pointer rounded-full transition-colors duration-200 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ruby";
 export const KELAS_KARTU = "bg-canvas border border-hairline rounded-xl p-6 shadow-lift-1";
 
 export function BadgeStatus({ status }) {
