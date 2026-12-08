@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { tambahAkun, ubahDivisiAkun, resetPasswordAkun, hapusAkun } from "@/app/actions/akun";
 import { DAFTAR_DIVISI, LABEL_DIVISI } from "@/lib/akses";
 import { useUser } from "../user-provider";
-import { Kosong, Memuat, KELAS_INPUT, KELAS_LABEL, KELAS_TOMBOL, KELAS_TOMBOL_KECIL, KELAS_TOMBOL_DANGER, KELAS_KARTU, PesanGagal, PesanBerhasil } from "./util";
+import { Kosong, Memuat, KELAS_INPUT, KELAS_SELECT, KELAS_LABEL, KELAS_TOMBOL, KELAS_TOMBOL_KECIL, KELAS_TOMBOL_DANGER, KELAS_KARTU, PesanGagal, PesanBerhasil } from "./util";
 
 export default function KelolaAkun() {
     const user = useUser();
@@ -32,7 +32,7 @@ export default function KelolaAkun() {
         };
     }, [muat]);
 
-    if (gagal) return <p className="text-[14px] text-ruby">Gagal memuat daftar akun.</p>;
+    if (gagal) return <p className="text-[14px] text-primary">Gagal memuat daftar akun.</p>;
 
     return (
         <div className="flex flex-col gap-6">
@@ -45,13 +45,13 @@ export default function KelolaAkun() {
                 ) : daftar.length === 0 ? (
                     <Kosong pesan="Belum ada akun." />
                 ) : (
-                    <div className="overflow-x-auto bg-canvas border border-hairline rounded-xl shadow-lift-1">
+                    <div className="overflow-x-auto bg-canvas border border-hairline/40  shadow-lift-1">
                         <table className="w-full text-[14px]">
                             <thead>
-                                <tr className="text-left text-ink-mute bg-canvas-soft border-b border-hairline">
-                                    <th className="p-3 font-normal text-[11px] uppercase tracking-[0.1px]">Username</th>
-                                    <th className="p-3 font-normal text-[11px] uppercase tracking-[0.1px]">Divisi</th>
-                                    <th className="p-3 font-normal text-[11px] uppercase tracking-[0.1px]">Aksi</th>
+                                <tr className="text-left text-ink-mute bg-canvas-soft border-b border-hairline/40">
+                                    <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Username</th>
+                                    <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Divisi</th>
+                                    <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -95,15 +95,15 @@ function AkunBaris({ akun, sendiri, segarkan }) {
     };
 
     return (
-        <tr className="border-b border-hairline last:border-0 align-top hover:bg-canvas-soft transition-colors duration-200">
-            <td className="p-3">
+        <tr className="border-b border-hairline/40 last:border-0 align-top hover:bg-primary/5 transition-colors duration-200">
+            <td className="px-1.5 py-0.5 ">
                 {akun.username}
                 {sendiri && <span className="ml-2 text-[11px] text-ink-mute">(Anda)</span>}
             </td>
-            <td className="p-3">
+            <td className="px-1.5 py-0.5 ">
                 <form action={actionDivisi} className="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="id" value={akun.id} />
-                    <select name="divisi" defaultValue={akun.divisi} disabled={sendiri} className={`${KELAS_INPUT} py-1.5`}>
+                    <select name="divisi" defaultValue={akun.divisi} disabled={sendiri} className={KELAS_SELECT}>
                         {DAFTAR_DIVISI.map((d) => (
                             <option key={d} value={d}>
                                 {LABEL_DIVISI[d]}
@@ -116,9 +116,9 @@ function AkunBaris({ akun, sendiri, segarkan }) {
                         </button>
                     )}
                 </form>
-                {stateDivisi?.errors && <p className="text-[11px] text-ruby mt-1">{stateDivisi.errors[0]}</p>}
+                {stateDivisi?.errors && <p className="text-[11px] text-primary mt-1">{stateDivisi.errors[0]}</p>}
             </td>
-            <td className="p-3">
+            <td className="px-1.5 py-0.5 ">
                 <div className="flex flex-wrap gap-2">
                     {!sendiri && (
                         <>
@@ -140,11 +140,11 @@ function AkunBaris({ akun, sendiri, segarkan }) {
                 {resetTerbuka && (
                     <form action={actionReset} className="mt-2 flex flex-wrap items-center gap-2">
                         <input type="hidden" name="id" value={akun.id} />
-                        <input name="password" type="text" placeholder="Password baru" className={`${KELAS_INPUT} py-1.5 w-40`} />
+                        <input name="password" type="text" placeholder="Password baru" className={`${KELAS_INPUT} px-1.5 py-0.5 w-40`} />
                         <button type="submit" disabled={pendingReset} className={KELAS_TOMBOL_KECIL}>
                             {pendingReset ? "..." : "Ubah"}
                         </button>
-                        {stateReset?.errors && <p className="text-[11px] text-ruby">{stateReset.errors[0]}</p>}
+                        {stateReset?.errors && <p className="text-[11px] text-primary">{stateReset.errors[0]}</p>}
                     </form>
                 )}
             </td>
@@ -179,7 +179,7 @@ function FormTambahAkun({ segarkan }) {
             </div>
             <div className="flex flex-col gap-2">
                 <label className={KELAS_LABEL}>Divisi</label>
-                <select name="divisi" defaultValue="operasional" className={KELAS_INPUT}>
+                <select name="divisi" defaultValue="operasional" className={KELAS_SELECT}>
                     {DAFTAR_DIVISI.map((d) => (
                         <option key={d} value={d}>
                             {LABEL_DIVISI[d]}

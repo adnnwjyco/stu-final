@@ -39,7 +39,7 @@ export default function Profil() {
                 <button type="submit" disabled={pending} className={`${KELAS_TOMBOL} self-start`}>
                     {pending ? "Menyimpan..." : "Simpan Password"}
                 </button>
-                {state?.berhasil && <p className="text-[13px] text-emerald-700">Password berhasil diganti.</p>}
+                {state?.berhasil && <p className="text-[13px] text-primary">Password berhasil diganti.</p>}
             </form>
         </div>
     );

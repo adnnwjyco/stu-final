@@ -5,19 +5,19 @@ import { lacakJobOrder } from "@/app/actions/lacak";
 import { BadgeStatus, ProgressBar, formatTanggal } from "../dashboard/isi/util";
 
 const KELAS_LINGKARAN = {
-    selesai: "bg-primary border-primary text-white",
-    aktif: "bg-primary-soft border-primary-soft text-white",
-    konfirmasi: "bg-amber-100 border-amber-400 text-amber-700",
-    menunggu: "bg-canvas border-hairline text-ink-mute",
-    batal: "bg-rose-100 border-rose-300 text-rose-500",
+    selesai: "bg-primary border-primary/40 text-white",
+    aktif: "bg-canvas border-primary/40 text-primary",
+    konfirmasi: "bg-canvas border-primary/40 border-dashed text-primary",
+    menunggu: "bg-canvas border-hairline/40 text-ink-mute",
+    batal: "bg-canvas border-primary/40 text-primary line-through",
 };
 
 const KELAS_Teks = {
     selesai: "text-ink-secondary",
     aktif: "font-normal text-ink",
-    konfirmasi: "font-normal text-amber-700",
+    konfirmasi: "font-normal text-primary",
     menunggu: "text-ink-mute",
-    batal: "text-rose-500",
+    batal: "text-primary",
 };
 
 function labelStatusLangkah(status, statusJo) {
@@ -39,13 +39,13 @@ function DaftarLangkah({ langkah, statusJo }) {
                     <li key={l.divisi} className="flex gap-3">
                         <div className="flex flex-col items-center">
                             <span
-                                className={`w-7 h-7 rounded-full border-2 flex items-center justify-center text-[11px] font-normal shrink-0 ${KELAS_LINGKARAN[l.status]}`}
+                                className={`w-7 h-7  border-2 flex items-center justify-center text-[11px] font-normal shrink-0 ${KELAS_LINGKARAN[l.status]}`}
                             >
                                 {l.status === "selesai" ? "✓" : i + 1}
                             </span>
                             {!terakhir && <span className={`w-0.5 flex-1 min-h-4 ${garisOk ? "bg-primary" : "bg-hairline"}`} />}
                         </div>
-                        <div className={`flex-1 ${terakhir ? "" : "pb-4"}`}>
+                        <div className={`flex-1 ${terakhir ? "" : "px-1.5 py-0.5 "}`}>
                             <p className={`text-[14px] ${KELAS_Teks[l.status]}`}>{l.label}</p>
                             <p className="text-[13px] text-ink-mute">{l.ket}</p>
                             <p
@@ -54,12 +54,12 @@ function DaftarLangkah({ langkah, statusJo }) {
                                         ? "text-primary"
                                         : l.status === "aktif"
                                           ? statusJo === "pending"
-                                              ? "text-amber-600"
+                                              ? "text-primary"
                                               : "text-ink"
                                           : l.status === "konfirmasi"
-                                            ? "text-amber-600"
+                                            ? "text-primary"
                                             : l.status === "batal"
-                                              ? "text-rose-500"
+                                              ? "text-primary"
                                               : "text-ink-mute"
                                 }`}
                             >
@@ -84,7 +84,7 @@ export default function LacakJobOrder() {
         <div className="flex flex-col gap-6">
             <form
                 action={action}
-                className="flex flex-col md:flex-row gap-3 items-stretch md:items-center bg-canvas border border-hairline rounded-xl p-4 shadow-lift-2"
+                className="flex flex-col md:flex-row gap-3 items-stretch md:items-center bg-canvas border border-hairline/40  px-1.5 py-0.5 shadow-lift-2"
             >
                 <input
                     type="text"
@@ -93,22 +93,22 @@ export default function LacakJobOrder() {
                     autoComplete="off"
                     required
                     maxLength={30}
-                    className="flex-1 p-2.5 text-[15px] text-ink bg-canvas border border-hairline-input rounded-md focus:outline-none focus:border-primary transition-colors duration-200 placeholder:text-ink-mute"
+                    className="flex-1 px-1.5 py-0.5 text-[15px] text-ink bg-canvas border border-hairline-input/40  focus:outline-none focus:border-primary transition-colors duration-200 placeholder:text-ink-mute"
                 />
                 <button
                     type="submit"
                     disabled={pending}
-                    className="shrink-0 inline-flex items-center justify-center px-5 py-2.5 text-[15px] font-normal leading-none text-white bg-primary hover:bg-primary-press hover:cursor-pointer rounded-full transition-colors duration-200 disabled:opacity-60 disabled:cursor-wait active:translate-y-px"
+                    className="shrink-0 inline-flex items-center justify-center px-1.5 py-0.5 text-[15px] font-normal leading-none text-white bg-primary hover:bg-primary-press hover:cursor-pointer  transition-colors duration-200 disabled:opacity-60 disabled:cursor-wait active:translate-y-px"
                 >
                     {pending ? "Melacak..." : "Lacak Proses"}
                 </button>
             </form>
 
-            {state?.errors?.nomor && <p className="text-[13px] text-ruby text-center">{state.errors.nomor[0]}</p>}
-            {state?.errors?.umum && <p className="text-[13px] text-ruby text-center">{state.errors.umum[0]}</p>}
+            {state?.errors?.nomor && <p className="text-[13px] text-primary text-center">{state.errors.nomor[0]}</p>}
+            {state?.errors?.umum && <p className="text-[13px] text-primary text-center">{state.errors.umum[0]}</p>}
 
             {state?.hasil && (
-                <div className="border border-hairline bg-canvas rounded-xl p-6 flex flex-col gap-4 text-left shadow-lift-1">
+                <div className="border border-hairline/40 bg-canvas  px-1.5 py-0.5 flex flex-col gap-4 text-left shadow-lift-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <p className="text-[11px] uppercase tracking-[0.1px] text-ink-mute">Nomor Job Order</p>
@@ -137,12 +137,12 @@ export default function LacakJobOrder() {
                     <ProgressBar persentase={state.hasil.persentase} />
 
                     {state.hasil.status === "dibatalkan" && (
-                        <p className="text-[14px] text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-3">
+                        <p className="text-[14px] text-primary bg-canvas border border-primary/40  px-1.5 py-0.5 ">
                             Job order ini telah dibatalkan.
                         </p>
                     )}
                     {state.hasil.status === "selesai" && (
-                        <p className="text-[14px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+                        <p className="text-[14px] text-white bg-primary border border-primary/40  px-1.5 py-0.5 ">
                             Job order sudah selesai. Terima kasih!
                         </p>
                     )}

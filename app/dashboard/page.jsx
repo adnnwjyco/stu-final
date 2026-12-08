@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Package, Users, ChevronDown, X, UserRound } from "lucide-react";
+import { Package, Users, ChevronDown, X, UserRound, LogOut } from "lucide-react";
 import { useUser } from "./user-provider";
-import { bolehMenu } from "@/lib/akses";
+import { bolehMenu, LABEL_DIVISI } from "@/lib/akses";
+import { logout } from "@/app/actions/auth";
 import Beranda from "./isi/beranda";
 import { KelolaJobOrder, TambahJobOrder } from "./isi/job-order";
 import { KelolaPelanggan, TambahPelanggan } from "./isi/pelanggan";
@@ -134,7 +135,7 @@ export default function Dashboard() {
                     <div key={m.id} className="relative flex-1 md:flex-none">
                         <ul
                             onClick={() => toggleMenu(m.id)}
-                            className={`p-4 flex justify-center md:justify-start gap-4 hover:bg-white/8 hover:cursor-pointer transition-colors duration-200 ${
+                            className={`px-1.5 py-0.5 flex justify-center md:justify-start gap-4 hover:bg-white/8 hover:cursor-pointer transition-colors duration-200 ${
                                 menuBuka === m.id ? "bg-white/12" : ""
                             }`}
                         >
@@ -149,7 +150,7 @@ export default function Dashboard() {
                             />
                         </ul>
                         <div
-                            className={`grid absolute top-full inset-x-0 md:static bg-brand-dark border-b border-white/10 md:border-t md:border-b-0 md:border-white/10 transition-[grid-template-rows] duration-300 ease-in-out ${
+                            className={`grid absolute top-full inset-x-0 md:static bg-brand-dark border-b border-white/40 md:border-t md:border-b-0 border-white/40 transition-[grid-template-rows] duration-300 ease-in-out ${
                                 menuBuka === m.id ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                             }`}
                         >
@@ -158,7 +159,7 @@ export default function Dashboard() {
                                     <li
                                         key={s.id}
                                         onClick={() => bukaTab(s)}
-                                        className={`py-3 pl-4 pr-4 md:pl-14 whitespace-nowrap text-[14px] hover:bg-white/8 hover:cursor-pointer transition-colors duration-200 ${
+                                        className={`px-1.5 py-0.5 md:pl-14 whitespace-nowrap text-[14px] hover:bg-white/8 hover:cursor-pointer transition-colors duration-200 ${
                                             tabAktif === s.id ? "bg-primary text-white" : "text-white/70"
                                         }`}
                                     >
@@ -169,14 +170,29 @@ export default function Dashboard() {
                         </div>
                     </div>
                 ))}
+                <div className="flex items-center gap-3 px-1.5 py-0.5 ml-auto md:ml-0 md:mt-auto md:border-t md:border-white/40 md:w-full">
+                    <div className="flex flex-col min-w-0">
+                        <span className="text-[13px] truncate">{user.username}</span>
+                        <span className="text-[11px] text-white/40 truncate">{LABEL_DIVISI[user.divisi]}</span>
+                    </div>
+                    <form action={logout} className="ml-auto shrink-0">
+                        <button
+                            type="submit"
+                            className="flex items-center gap-2 text-[13px] text-white/40 hover:text-white hover:cursor-pointer transition-colors duration-200"
+                        >
+                            <LogOut size={16} className="stroke-[1.5]" />
+                            <span className="hidden md:inline">Keluar</span>
+                        </button>
+                    </form>
+                </div>
             </aside>
             <main className="flex-1 min-w-0 min-h-0 flex flex-col bg-canvas-soft">
-                <div className="sticky top-0 z-10 flex overflow-x-auto bg-canvas border-b border-hairline">
+                <div className="sticky top-0 z-10 flex overflow-x-auto bg-canvas border-b border-hairline/40">
                     {tabs.map((t) => (
                         <div
                             key={t.id}
                             onClick={() => setTabAktif(t.id)}
-                            className={`px-4 py-2.5 flex items-center gap-2 shrink-0 whitespace-nowrap border-b-2 hover:cursor-pointer transition-colors duration-200 text-[14px] ${
+                            className={`px-1.5 py-0.5 flex items-center gap-2 shrink-0 whitespace-nowrap border-b-2 hover:cursor-pointer transition-colors duration-200 text-[14px] ${
                                 tabAktif === t.id
                                     ? "bg-canvas border-primary text-ink"
                                     : "border-transparent text-ink-mute hover:text-ink"
@@ -190,7 +206,7 @@ export default function Dashboard() {
                                         tutupTab(t.id);
                                     }}
                                     aria-label={`Tutup ${t.label}`}
-                                    className="p-0.5 rounded-full text-ink-mute hover:bg-hairline hover:text-ink hover:cursor-pointer transition-colors duration-200"
+                                    className="px-1.5 py-0.5 text-ink-mute hover:bg-hairline hover:text-ink hover:cursor-pointer transition-colors duration-200"
                                 >
                                     <X size={14} />
                                 </button>
@@ -198,10 +214,10 @@ export default function Dashboard() {
                         </div>
                     ))}
                 </div>
-                <section className="p-4 md:p-6 flex-1 min-h-0 overflow-y-auto overscroll-contain">
+                <section className="px-1.5 py-0.5 flex-1 min-h-0 overflow-y-auto overscroll-contain">
                     <h1 className="text-[22px] font-normal leading-[1.1] tracking-[-0.22px] text-ink mb-5">{tabSekarang?.label}</h1>
                     {tabSekarang?.content}
-                    <footer className="mt-10 pt-4 border-t border-hairline text-[13px] tracking-[-0.39px] text-ink-mute">
+                    <footer className="mt-10 px-1.5 py-0.5 border-t border-hairline/40 text-[13px] tracking-[-0.39px] text-ink-mute">
                         Dibuat oleh <span className="text-ink-secondary">PT Stakoo Teknologi Indonesia</span>
                     </footer>
                 </section>

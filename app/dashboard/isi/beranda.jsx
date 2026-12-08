@@ -7,7 +7,7 @@ import GrafikBulanan from "./grafik-bulanan";
 
 function Kartu({ label, nilai }) {
     return (
-        <div className="bg-canvas border border-hairline rounded-xl p-5 flex flex-col gap-1 shadow-lift-1">
+        <div className="bg-canvas border border-hairline/40  px-1.5 py-0.5 flex flex-col gap-1 shadow-lift-1">
             <span className="text-[13px] font-normal tracking-[-0.39px] text-ink-mute">{label}</span>
             <span className="tnum text-[26px] font-light leading-[1.12] tracking-[-0.26px] text-ink">{nilai}</span>
         </div>
@@ -44,7 +44,7 @@ export default function Beranda() {
         };
     }, []);
 
-    if (gagal) return <p className="text-[14px] text-ruby">Gagal memuat data. Muat ulang halaman.</p>;
+    if (gagal) return <p className="text-[14px] text-primary">Gagal memuat data. Muat ulang halaman.</p>;
     if (!statistik) return <Memuat />;
 
     const lingkupDivisi = statistik.lingkup === "divisi";
@@ -84,33 +84,33 @@ export default function Beranda() {
                 {terakhir.length === 0 ? (
                     <Kosong pesan="Belum ada job order." />
                 ) : (
-                    <div className="overflow-x-auto bg-canvas border border-hairline rounded-xl shadow-lift-1">
+                    <div className="overflow-x-auto bg-canvas border border-hairline/40  shadow-lift-1">
                         <table className="w-full text-[14px] tnum">
                             <thead>
-                                <tr className="text-left text-ink-mute bg-canvas-soft border-b border-hairline">
-                                    <th className="p-3 font-normal text-[11px] uppercase tracking-[0.1px]">Nomor</th>
-                                    <th className="p-3 font-normal text-[11px] uppercase tracking-[0.1px]">Pelanggan</th>
-                                    <th className="p-3 font-normal text-[11px] uppercase tracking-[0.1px]">Tenggat</th>
-                                    {!lingkupDivisi && <th className="p-3 font-normal text-[11px] uppercase tracking-[0.1px]">Divisi</th>}
-                                    <th className="p-3 font-normal text-[11px] uppercase tracking-[0.1px]">Persentase</th>
-                                    <th className="p-3 font-normal text-[11px] uppercase tracking-[0.1px]">Status</th>
+                                <tr className="text-left text-ink-mute bg-canvas-soft border-b border-hairline/40">
+                                    <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Nomor</th>
+                                    <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Pelanggan</th>
+                                    <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Tenggat</th>
+                                    {!lingkupDivisi && <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Divisi</th>}
+                                    <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Persentase</th>
+                                    <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Status</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {terakhir.map((jo) => (
-                                    <tr key={jo.nomor} className="border-b border-hairline last:border-0 hover:bg-canvas-soft transition-colors duration-200">
-                                        <td className="p-3 tnum text-[13px] text-ink-secondary whitespace-nowrap">{jo.nomor}</td>
-                                        <td className="p-3">{jo.nama_pelanggan}</td>
-                                        <td className="p-3 tnum whitespace-nowrap text-ink-mute">{formatTanggal(jo.tanggal_selesai)}</td>
+                                    <tr key={jo.nomor} className="border-b border-hairline/40 last:border-0 hover:bg-primary/5 transition-colors duration-200">
+                                        <td className="px-1.5 py-0.5 tnum text-[13px] text-ink-secondary whitespace-nowrap">{jo.nomor}</td>
+                                        <td className="px-1.5 py-0.5 ">{jo.nama_pelanggan}</td>
+                                        <td className="px-1.5 py-0.5 tnum whitespace-nowrap text-ink-mute">{formatTanggal(jo.tanggal_selesai)}</td>
                                         {!lingkupDivisi && (
-                                            <td className="p-3 whitespace-nowrap text-[13px]">
+                                            <td className="px-1.5 py-0.5 whitespace-nowrap text-[13px]">
                                                 {jo.divisi_pengerjaan ? LABEL_DIVISI[jo.divisi_pengerjaan] : <span className="text-ink-mute">-</span>}
                                             </td>
                                         )}
-                                        <td className="p-3">
+                                        <td className="px-1.5 py-0.5 ">
                                             <ProgressBar persentase={jo.persentase} />
                                         </td>
-                                        <td className="p-3">
+                                        <td className="px-1.5 py-0.5 ">
                                             <BadgeStatus status={jo.status} />
                                         </td>
                                     </tr>
