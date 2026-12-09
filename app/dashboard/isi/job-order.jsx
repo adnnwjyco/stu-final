@@ -273,7 +273,6 @@ function JobOrderBaris({ row, kolom, lihatSemua, idBuka, setIdBuka, segarkan, ad
             <tr className="border-b border-hairline/40 last:border-0 hover:bg-primary/5 transition-colors duration-200">
                 <td className="px-1.5 py-0.5 tnum text-[13px] text-ink-secondary whitespace-nowrap">{row.nomor}</td>
                 <td className="px-1.5 py-0.5 ">{row.nama_pelanggan}</td>
-                <td className="px-1.5 py-0.5 ">Rp 100.000.000,-</td>
                 <td className="px-1.5 py-0.5 tnum whitespace-nowrap text-ink-mute">{formatTanggal(row.tanggal_terima)}</td>
                 <td className="px-1.5 py-0.5 tnum whitespace-nowrap text-ink-mute">{formatTanggal(row.tanggal_selesai)}</td>
                 {lihatSemua && (
