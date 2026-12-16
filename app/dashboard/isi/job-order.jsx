@@ -5,6 +5,7 @@ import * as XLSX from "xlsx";
 import { ChevronLeft, ChevronRight, LayoutGrid, Pencil, Table2, Trash2, Wrench } from "lucide-react";
 import {
     tambahJobOrder,
+    ubahNominal,
     ubahStatusJo,
     terimaJo,
     serahTerima,
@@ -17,7 +18,7 @@ import {
 } from "@/app/actions/job-order";
 import { bolehAksi, bolehKelolaJo, divisiSetelah, LABEL_DIVISI, DAFTAR_DIVISI } from "@/lib/akses";
 import { useUser } from "../user-provider";
-import { BadgeStatus, ProgressBar, Kosong, Memuat, KELAS_INPUT, KELAS_SELECT, KELAS_LABEL, KELAS_TOMBOL, KELAS_TOMBOL_KECIL, KELAS_TOMBOL_DANGER, KELAS_TOMBOL_SEKUNDER, KELAS_TOMBOL_ICON_DANGER, KELAS_KARTU, PesanGagal, PesanBerhasil, KonfirmasiHapus, formatTanggal, LABEL_STATUS } from "./util";
+import { BadgeStatus, ProgressBar, Kosong, Memuat, KELAS_INPUT, KELAS_SELECT, KELAS_LABEL, KELAS_TOMBOL, KELAS_TOMBOL_KECIL, KELAS_TOMBOL_DANGER, KELAS_TOMBOL_SEKUNDER, KELAS_TOMBOL_ICON_DANGER, KELAS_KARTU, PesanGagal, PesanBerhasil, KonfirmasiHapus, formatTanggal, formatRupiah, LABEL_STATUS } from "./util";
 import { useToast } from "./toast";
 
 const DAFTAR_STATUS = ["pending", "proses", "selesai", "dibatalkan"];
@@ -62,6 +63,7 @@ export function KelolaJobOrder({ onTambah }) {
         const baris = daftar.map((jo) => ({
             Nomor: jo.nomor,
             Pelanggan: jo.nama_pelanggan,
+            Nominal: jo.nominal ?? null,
             "Tanggal Terima": formatTanggal(jo.tanggal_terima),
             "Tanggal Selesai": formatTanggal(jo.tanggal_selesai),
             Divisi: jo.divisi_pengerjaan ? LABEL_DIVISI[jo.divisi_pengerjaan] : "-",
@@ -75,6 +77,7 @@ export function KelolaJobOrder({ onTambah }) {
         ws["!cols"] = [
             { wch: 20 },
             { wch: 28 },
+            { wch: 16 },
             { wch: 14 },
             { wch: 14 },
             { wch: 18 },
@@ -144,10 +147,10 @@ export function KelolaJobOrder({ onTambah }) {
     const halamanAktif = Math.min(halaman, totalHalaman);
     const tampilanData = terfilter.slice((halamanAktif - 1) * PER_HALAMAN, halamanAktif * PER_HALAMAN);
 
-    const kolomLebar = lihatSemua ? 8 : 7;
+    const kolomLebar = lihatSemua ? 9 : 8;
 
     return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-6">
             <div className="flex flex-wrap gap-3 items-center">
                 <input
                     type="text"
@@ -208,19 +211,19 @@ export function KelolaJobOrder({ onTambah }) {
                     ))}
                 </div>
             ) : (
-                <div className="overflow-x-auto bg-canvas border border-hairline/40  shadow-lift-1">
+                <div className="overflow-x-auto bg-canvas border border-hairline/40 shadow-lift-1">
                     <table className="w-full text-[14px] tnum">
                         <thead>
                             <tr className="text-left text-ink-mute bg-canvas-soft border-b border-hairline/40">
-                                <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Nomor</th>
-                                <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Pelanggan</th>
-                                <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Nominal</th>
-                                <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Terima</th>
-                                <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Selesai</th>
-                                {lihatSemua && <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Divisi</th>}
-                                <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Persentase</th>
-                                <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Status</th>
-                                <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Aksi</th>
+                                <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Nomor</th>
+                                <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Pelanggan</th>
+                                <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Nominal</th>
+                                <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Terima</th>
+                                <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Selesai</th>
+                                {lihatSemua && <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Divisi</th>}
+                                <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Persentase</th>
+                                <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Status</th>
+                                <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -271,27 +274,30 @@ function JobOrderBaris({ row, kolom, lihatSemua, idBuka, setIdBuka, segarkan, ad
     return (
         <>
             <tr className="border-b border-hairline/40 last:border-0 hover:bg-primary/5 transition-colors duration-200">
-                <td className="px-1.5 py-0.5 tnum text-[13px] text-ink-secondary whitespace-nowrap">{row.nomor}</td>
-                <td className="px-1.5 py-0.5 ">{row.nama_pelanggan}</td>
-                <td className="px-1.5 py-0.5 tnum whitespace-nowrap text-ink-mute">{formatTanggal(row.tanggal_terima)}</td>
-                <td className="px-1.5 py-0.5 tnum whitespace-nowrap text-ink-mute">{formatTanggal(row.tanggal_selesai)}</td>
+                <td className="px-3 py-2 tnum text-[13px] text-ink-secondary whitespace-nowrap">{row.nomor}</td>
+                <td className="px-3 py-2 ">{row.nama_pelanggan}</td>
+                <td className="px-3 py-2 tnum whitespace-nowrap text-[13px]">
+                    {row.nominal == null ? <span className="text-ink-mute">-</span> : formatRupiah(row.nominal)}
+                </td>
+                <td className="px-3 py-2 tnum whitespace-nowrap text-ink-mute">{formatTanggal(row.tanggal_terima)}</td>
+                <td className="px-3 py-2 tnum whitespace-nowrap text-ink-mute">{formatTanggal(row.tanggal_selesai)}</td>
                 {lihatSemua && (
-                    <td className="px-1.5 py-0.5 whitespace-nowrap text-[13px]">
+                    <td className="px-3 py-2 whitespace-nowrap text-[13px]">
                         {row.divisi_pengerjaan ? LABEL_DIVISI[row.divisi_pengerjaan] : <span className="text-ink-mute">-</span>}
                     </td>
                 )}
-                <td className="px-1.5 py-0.5 ">
+                <td className="px-3 py-2 ">
                     <ProgressBar persentase={row.persentase} />
                 </td>
-                <td className="px-1.5 py-0.5 ">
+                <td className="px-3 py-2 ">
                     <BadgeStatus status={row.status} />
                     {menunggu && (
-                        <span className="block mt-1 px-1.5 py-0.5 border border-primary/40 border-dashed bg-canvas text-primary text-[11px]  whitespace-nowrap">
+                        <span className="block mt-1 px-2 py-1 border border-primary/40 border-dashed bg-canvas text-primary text-[11px] whitespace-nowrap">
                             Menunggu terima
                         </span>
                     )}
                 </td>
-                <td className="px-1.5 py-0.5 ">
+                <td className="px-3 py-2 ">
                     <div className="flex gap-2">
                         <button type="button" onClick={() => setIdBuka(terbuka ? null : row.nomor)} className={KELAS_TOMBOL_KECIL}>
                             {terbuka ? "Tutup" : "Detail"}
@@ -321,7 +327,7 @@ function TampilanToggle({ tampilan, onGanti }) {
             type="button"
             onClick={() => onGanti(nilai)}
             aria-pressed={tampilan === nilai}
-            className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 text-[13px] leading-none  transition-colors duration-200 hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+            className={`inline-flex items-center gap-1.5 px-2 py-1 text-[13px] leading-none transition-colors duration-200 hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 tampilan === nilai
                     ? "bg-canvas text-ink border border-hairline/40 shadow-lift-1"
                     : "text-ink-mute border border-transparent hover:text-ink"
@@ -333,7 +339,7 @@ function TampilanToggle({ tampilan, onGanti }) {
     );
 
     return (
-        <div className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-canvas-soft border border-hairline/40 " role="group" aria-label="Tampilan daftar job order">
+        <div className="inline-flex items-center gap-1 p-1 bg-canvas-soft border border-hairline/40" role="group" aria-label="Tampilan daftar job order">
             {tombol("tabel", "Tabel", Table2)}
             {tombol("grid", "Grid", LayoutGrid)}
         </div>
@@ -346,12 +352,19 @@ function KartuJo({ row, idBuka, setIdBuka, segarkan, admin, onMintaHapus }) {
 
     return (
         <>
-            <div className="bg-canvas border border-hairline/40  px-1.5 py-0.5 shadow-lift-1 flex flex-col gap-3">
+            <div className="bg-canvas border border-hairline/40 p-4 shadow-lift-1 flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-2">
                     <span className="tnum text-[13px] text-ink-secondary whitespace-nowrap">{row.nomor}</span>
                     <BadgeStatus status={row.status} />
                 </div>
                 <p className="text-[14px] text-ink">{row.nama_pelanggan}</p>
+                <p className="text-[14px] tnum text-ink">
+                    {row.nominal == null ? (
+                        <span className="text-[13px] text-ink-mute">Nominal belum diisi</span>
+                    ) : (
+                        formatRupiah(row.nominal)
+                    )}
+                </p>
                 <div className="flex flex-col gap-1 text-[13px] text-ink-mute tnum">
                     <span>
                         Mulai {formatTanggal(row.tanggal_terima)} · Estimasi {formatTanggal(row.tanggal_selesai)}
@@ -360,11 +373,11 @@ function KartuJo({ row, idBuka, setIdBuka, segarkan, admin, onMintaHapus }) {
                 </div>
                 <ProgressBar persentase={row.persentase} />
                 {menunggu && (
-                    <span className="self-start px-1.5 py-0.5 border border-primary/40 border-dashed bg-canvas text-primary text-[11px]  whitespace-nowrap">
+                    <span className="self-start px-2 py-1 border border-primary/40 border-dashed bg-canvas text-primary text-[11px] whitespace-nowrap">
                         Menunggu terima
                     </span>
                 )}
-                <div className="flex gap-2 mt-auto px-1.5 py-0.5 ">
+                <div className="flex gap-2 mt-auto pt-1">
                     <button type="button" onClick={() => setIdBuka(terbuka ? null : row.nomor)} className={KELAS_TOMBOL_KECIL}>
                         {terbuka ? "Tutup" : "Detail"}
                     </button>
@@ -424,6 +437,7 @@ function Paging({ halaman, totalHalaman, total, perHalaman, onGanti }) {
 function PanelJo({ row, segarkan }) {
     const user = useUser();
     const bolehKelola = bolehKelolaJo(user.divisi, row.divisi_pengerjaan);
+    const bolehUbahNominal = bolehAksi(user.divisi, "ubah_nominal");
     const admin = user.divisi === "admin";
     const aktif = row.status !== "selesai" && row.status !== "dibatalkan" && row.divisi_pengerjaan !== null;
     const berikut = row.divisi_pengerjaan ? divisiSetelah(row.divisi_pengerjaan) : null;
@@ -448,34 +462,41 @@ function PanelJo({ row, segarkan }) {
         );
 
     return (
-        <div className="px-1.5 py-0.5 bg-canvas-soft border border-hairline/40  flex flex-col gap-4">
+        <div className="p-4 bg-canvas-soft border border-hairline/40 flex flex-col gap-4">
             {tumpukan}
 
             {/* A. Header status */}
-            <div className="bg-canvas border border-hairline/40  px-1.5 py-0.5 shadow-lift-1 flex flex-wrap items-center gap-3">
-                <span className="flex items-center justify-center w-9 h-9  bg-primary-subdued/30 text-primary shrink-0" aria-hidden>
+            <div className="bg-canvas border border-hairline/40 p-4 shadow-lift-1 flex flex-wrap items-center gap-3">
+                <span className="flex items-center justify-center w-9 h-9 bg-primary-subdued/30 text-primary shrink-0" aria-hidden>
                     <Wrench size={18} />
                 </span>
                 <div className="flex flex-col gap-0.5 min-w-0">
                     <p className="text-[12px] uppercase tracking-[0.1px] text-ink-mute">Status pengerjaan</p>
                     <p className="text-[15px] text-ink">{teksStatus}</p>
                 </div>
+                <div className="flex flex-col gap-0.5 min-w-0">
+                    <p className="text-[12px] uppercase tracking-[0.1px] text-ink-mute">Nominal</p>
+                    <p className="text-[15px] text-ink tnum">
+                        {row.nominal == null ? <span className="text-ink-mute">Belum diisi (null)</span> : formatRupiah(row.nominal)}
+                    </p>
+                </div>
                 <div className="flex flex-wrap items-center gap-2 ml-auto">
                     <BadgeStatus status={row.status} />
+                    {bolehUbahNominal && <FormNominal row={row} segarkan={segarkan} toast={toast} />}
                     {menungguInfo && (
-                        <span className="inline-flex px-1.5 py-0.5 border border-primary/40 border-dashed bg-canvas text-primary  text-[11px] tracking-[0.1px] whitespace-nowrap">
+                        <span className="inline-flex px-2 py-1 border border-primary/40 border-dashed bg-canvas text-primary text-[11px] tracking-[0.1px] whitespace-nowrap">
                             Menunggu konfirmasi {LABEL_DIVISI[row.divisi_pengerjaan]}
                         </span>
                     )}
                     {perluTerima && (
-                        <span className="inline-flex px-1.5 py-0.5 border border-primary/40 border-dashed bg-canvas text-primary  text-[11px] tracking-[0.1px] whitespace-nowrap">
+                        <span className="inline-flex px-2 py-1 border border-primary/40 border-dashed bg-canvas text-primary text-[11px] tracking-[0.1px] whitespace-nowrap">
                             Belum dikonfirmasi diterima
                         </span>
                     )}
                     {bolehKelola && aktif && !row.menunggu_terima && <FormProgress row={row} segarkan={segarkan} toast={toast} />}
                 </div>
                 {aktif && row.divisi_pengerjaan && (
-                    <div className="basis-full flex flex-wrap items-center gap-3 text-[13px] px-1.5 py-0.5 mt-1 border-t border-hairline/40">
+                    <div className="basis-full flex flex-wrap items-center gap-3 text-[13px] pt-3 mt-1 border-t border-hairline/40">
                         {perluTerima && (
                             <span className="text-primary">
                                 Job order dititipkan ke divisi Anda — klik &quot;Terima&quot; untuk mulai menghitung durasi.
@@ -496,15 +517,15 @@ function PanelJo({ row, segarkan }) {
             {/* B. Aksi alur kerja + C. Zona berbahaya */}
             {adaBagianAksi && (
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                    <div className="md:col-span-8 bg-canvas border border-hairline/40  px-1.5 py-0.5 shadow-lift-1 flex flex-col gap-4">
+                    <div className="md:col-span-8 bg-canvas border border-hairline/40 p-4 shadow-lift-1 flex flex-col gap-4">
                         {perluTerima && <FormTerima row={row} segarkan={segarkan} toast={toast} />}
                         {bolehKelola && aktif && !row.menunggu_terima && (
                             <FormSerahTerima row={row} berikut={berikut} segarkan={segarkan} toast={toast} />
                         )}
                         {admin && aktif && (
-                            <div className={`flex flex-col gap-3 ${adaAksiUtama ? "px-1.5 py-0.5 border-t border-hairline/40" : ""}`}>
+                            <div className={`flex flex-col gap-3 ${adaAksiUtama ? "pt-3 border-t border-hairline/40" : ""}`}>
                                 <div className="flex items-center gap-2">
-                                    <span className="inline-flex px-1.5 py-0.5 border border-primary-subdued/40 bg-primary-subdued/20 text-primary  text-[11px] tracking-[0.1px] whitespace-nowrap">
+                                    <span className="inline-flex px-2 py-1 border border-primary-subdued/40 bg-primary-subdued/20 text-primary text-[11px] tracking-[0.1px] whitespace-nowrap">
                                         Khusus Admin
                                     </span>
                                     <span className="text-[12px] uppercase tracking-[0.1px] text-ink-mute">Pindah divisi</span>
@@ -514,7 +535,7 @@ function PanelJo({ row, segarkan }) {
                         )}
                     </div>
                     {admin && aktif && (
-                        <div className="md:col-span-4 border border-primary/40 bg-canvas  px-1.5 py-0.5 shadow-lift-1 flex flex-col gap-3">
+                        <div className="md:col-span-4 border border-primary/40 bg-canvas p-4 shadow-lift-1 flex flex-col gap-3">
                             <h4 className="text-[12px] uppercase tracking-[0.1px] text-primary">Zona Berbahaya</h4>
                             <p className="text-[13px] text-ink-mute">
                                 Membatalkan JO mengubah status permanen menjadi dibatalkan dan tidak dapat diaktifkan kembali.
@@ -526,7 +547,7 @@ function PanelJo({ row, segarkan }) {
             )}
 
             {/* D + E. Produk */}
-            <div className="bg-canvas border border-hairline/40  px-1.5 py-0.5 shadow-lift-1 flex flex-col gap-3">
+            <div className="bg-canvas border border-hairline/40 p-4 shadow-lift-1 flex flex-col gap-3">
                 <h3 className="text-[12px] uppercase tracking-[0.1px] text-ink-mute">Produk ({row.produk.length})</h3>
                 {row.produk.length === 0 ? (
                     <Kosong pesan="Belum ada produk." />
@@ -617,6 +638,44 @@ function FormProgress({ row, segarkan, toast }) {
                 {pending ? "Memproses..." : labelTombol}
             </button>
             <PesanGagal pesan={state?.errors?.umum ?? state?.errors?.status} />
+        </form>
+    );
+}
+
+function FormNominal({ row, segarkan, toast }) {
+    const bungkus = async (prev, formData) => {
+        const hasil = await ubahNominal(prev, formData);
+        if (hasil?.berhasil) {
+            toast?.(hasil.pesan);
+            segarkan();
+        }
+        return hasil;
+    };
+    const [state, action, pending] = useActionState(bungkus, undefined);
+
+    return (
+        <form action={action} className="flex flex-wrap items-end gap-2">
+            <input type="hidden" name="nomor" value={row.nomor} />
+            <div className="flex flex-col gap-1">
+                <label className={KELAS_LABEL} htmlFor={`nominal-${row.nominal ?? "kosong"}-${row.nomor}`}>
+                    Nominal (Rp)
+                </label>
+                <input
+                    id={`nominal-${row.nominal ?? "kosong"}-${row.nomor}`}
+                    name="nominal"
+                    type="text"
+                    inputMode="numeric"
+                    defaultValue={row.nominal ?? ""}
+                    placeholder="150.000.000"
+                    className={`${KELAS_INPUT} w-48 tnum`}
+                />
+            </div>
+            <button type="submit" disabled={pending} className={KELAS_TOMBOL_SEKUNDER}>
+                {pending ? "..." : "Simpan"}
+            </button>
+            {state?.errors?.nominal && <PesanGagal pesan={state.errors.nominal} />}
+            {state?.errors?.umum && <PesanGagal pesan={state.errors.umum} />}
+            <p className="basis-full text-[11px] text-ink-mute">Kosongkan lalu simpan untuk mengosongkan nominal (null).</p>
         </form>
     );
 }
@@ -759,7 +818,7 @@ function ItemProduk({ produk, bolehKelola, segarkan, toast }) {
     }
 
     return (
-        <li className="flex items-start gap-3 px-1.5 py-0.5 border border-hairline/40 bg-canvas  text-[14px]">
+        <li className="flex items-start gap-3 px-3 py-2 border border-hairline/40 bg-canvas text-[14px]">
             <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-baseline gap-2">
                     <span className="text-ink">{produk.nama}</span>
@@ -820,7 +879,7 @@ function FormUbahProduk({ produk, onSelesai, toast }) {
     return (
         <form
             action={action}
-            className="flex flex-wrap items-end gap-3 px-1.5 py-0.5 border border-hairline-input/40 bg-canvas  text-[14px]"
+            className="flex flex-wrap items-end gap-3 p-3 border border-hairline-input/40 bg-canvas text-[14px]"
         >
             <input type="hidden" name="id_produk" value={produk.id} />
             <div className="flex flex-col gap-1 flex-1 min-w-36">
@@ -887,7 +946,7 @@ function FormTambahProduk({ nomor, segarkan, toast }) {
             id={`form-produk-${nomor}`}
             ref={formRef}
             action={action}
-            className="flex flex-wrap items-end gap-3 px-1.5 py-0.5 border border-dashed border-hairline-input/40  text-[14px] bg-canvas-soft/60"
+            className="flex flex-wrap items-end gap-3 p-3 border border-dashed border-hairline-input/40 text-[14px] bg-canvas-soft/60"
         >
             <input type="hidden" name="nomor" value={nomor} />
             <div className="flex flex-col gap-1 flex-1 min-w-40">
@@ -1022,8 +1081,8 @@ export function TambahJobOrder({ onTambahPelanggan }) {
                 />
                 <input type="hidden" name="id_pelanggan" value={pilih?.id ?? ""} />
                 {bukaDropdown && !pilih && (
-                    <ul className="absolute top-full left-0 right-0 z-10 mt-1 bg-canvas border border-hairline/40  max-h-56 overflow-y-auto shadow-lift-2">
-                        {hasilCari.length === 0 && <li className="px-1.5 py-0.5 text-[14px] text-ink-mute">Tidak ada pelanggan yang cocok.</li>}
+                    <ul className="absolute top-full left-0 right-0 z-10 mt-1 bg-canvas border border-hairline/40 max-h-56 overflow-y-auto shadow-lift-2">
+                        {hasilCari.length === 0 && <li className="px-3 py-2 text-[14px] text-ink-mute">Tidak ada pelanggan yang cocok.</li>}
                         {hasilCari.map((p) => (
                             <li
                                 key={p.id}
@@ -1031,7 +1090,7 @@ export function TambahJobOrder({ onTambahPelanggan }) {
                                     setPilih(p);
                                     setBukaDropdown(false);
                                 }}
-                                className="px-1.5 py-0.5 text-[14px] hover:bg-primary/5 hover:cursor-pointer flex justify-between gap-4 border-b border-hairline/40 last:border-0"
+                                className="px-3 py-2 text-[14px] hover:bg-primary/5 hover:cursor-pointer flex justify-between gap-4 border-b border-hairline/40 last:border-0"
                             >
                                 <span>{p.nama}</span>
                                 <span className="tnum text-ink-mute">{p.nomor_telepon || p.email || ""}</span>
@@ -1070,13 +1129,25 @@ export function TambahJobOrder({ onTambahPelanggan }) {
                     <input name="tanggal_selesai" type="date" required className={KELAS_INPUT} />
                     <PesanGagal pesan={state?.errors?.tanggal_selesai} />
                 </div>
+                <div className="flex flex-col gap-2 flex-1 min-w-40">
+                    <label className={KELAS_LABEL}>Nominal (Rp)</label>
+                    <input
+                        name="nominal"
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="150.000.000"
+                        className={`${KELAS_INPUT} tnum`}
+                    />
+                    <p className="text-[11px] text-ink-mute">Opsional — kosongkan jika belum ada, tersimpan sebagai null</p>
+                    <PesanGagal pesan={state?.errors?.nominal} />
+                </div>
             </div>
 
             <div className="flex flex-col gap-2">
                 <label className={KELAS_LABEL}>Produk</label>
                 <PesanGagal pesan={state?.errors?.produk} />
                 {baris.map((b, i) => (
-                    <div key={b.uid} className="flex flex-wrap items-end gap-2 px-1.5 py-0.5 border border-hairline/40 bg-canvas-soft ">
+                    <div key={b.uid} className="flex flex-wrap items-end gap-2 p-3 border border-hairline/40 bg-canvas-soft">
                         <div className="flex flex-col gap-2 flex-1 min-w-40">
                             <label className={KELAS_LABEL}>Nama produk {i + 1}</label>
                             <input

@@ -36,18 +36,18 @@ export function useToast() {
 function ToastStack({ daftar }) {
     return (
         <div
-            className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 w-full max-w-md px-1.5 py-0.5 pointer-events-none"
+            className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 w-full max-w-md px-4 py-4 pointer-events-none"
             role="status"
             aria-live="polite"
         >
             {daftar.map((t) => (
                 <div
                     key={t.id}
-                    className={`pointer-events-auto w-full overflow-hidden  border bg-canvas shadow-lift-2 transition-all duration-200 ${
+                    className={`pointer-events-auto w-full overflow-hidden border bg-canvas shadow-lift-2 transition-all duration-200 ${
                         t.keluar ? "-translate-y-2 opacity-0" : "translate-y-0 opacity-100"
                     } ${t.jenis === "gagal" ? "border-primary/40 border-dashed" : "border-hairline/40"}`}
                 >
-                    <div className="flex items-center gap-3 px-1.5 py-0.5 ">
+                    <div className="flex items-center gap-3 px-3 py-2">
                         {t.jenis === "gagal" ? (
                             <XCircle size={18} className="text-primary shrink-0" aria-hidden />
                         ) : (

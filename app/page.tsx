@@ -4,7 +4,7 @@ export default function BerandaPublik() {
     return (
         <div className="w-dvw min-h-dvh flex flex-col bg-canvas">
             <div className="mesh-hero w-full h-64 shrink-0" aria-hidden />
-            <div className="w-full max-w-xl mx-auto -mt-40 md:-mt-44 px-1.5 py-0.5 flex flex-col gap-8">
+            <div className="w-full max-w-xl mx-auto -mt-40 md:-mt-44 px-4 pb-6 flex flex-col gap-8">
                 <header className="flex flex-col gap-3 text-center">
                     <h1 className="text-[36px] md:text-[48px] font-light leading-[1.05] tracking-[-0.96px] text-ink">
                         Lacak Proses Job Order

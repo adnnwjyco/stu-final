@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { tambahPelanggan, ubahPelanggan, hapusPelanggan } from "@/app/actions/pelanggan";
 import { bolehAksi, LABEL_DIVISI } from "@/lib/akses";
 import { useUser } from "../user-provider";
-import { Kosong, Memuat, KELAS_INPUT, KELAS_LABEL, KELAS_TOMBOL, KELAS_TOMBOL_KECIL, KELAS_TOMBOL_DANGER, KELAS_KARTU, PesanGagal, PesanBerhasil, Overlay, KonfirmasiHapus, BadgeStatus, ProgressBar, formatTanggal } from "./util";
+import { Kosong, Memuat, KELAS_INPUT, KELAS_LABEL, KELAS_TOMBOL, KELAS_TOMBOL_KECIL, KELAS_TOMBOL_DANGER, KELAS_KARTU, PesanGagal, PesanBerhasil, Overlay, KonfirmasiHapus, BadgeStatus, ProgressBar, formatTanggal, formatRupiah } from "./util";
 
 export function KelolaPelanggan({ onTambah }) {
     const user = useUser();
@@ -68,7 +68,7 @@ export function KelolaPelanggan({ onTambah }) {
     );
 
     return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-6">
             <div className="flex flex-wrap gap-3 items-center">
                 <input
                     type="text"
@@ -88,14 +88,14 @@ export function KelolaPelanggan({ onTambah }) {
             {terfilter.length === 0 ? (
                 <Kosong pesan="Tidak ada pelanggan yang cocok." />
             ) : (
-                <div className="overflow-x-auto bg-canvas border border-hairline/40  shadow-lift-1">
+                <div className="overflow-x-auto bg-canvas border border-hairline/40 shadow-lift-1">
                     <table className="w-full text-[14px]">
                         <thead>
                             <tr className="text-left text-ink-mute bg-canvas-soft border-b border-hairline/40">
-                                <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Nama</th>
-                                <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Telepon</th>
-                                <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Email</th>
-                                {bolehKelola && <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Aksi</th>}
+                                <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Nama</th>
+                                <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Telepon</th>
+                                <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Email</th>
+                                {bolehKelola && <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Aksi</th>}
                             </tr>
                         </thead>
                         <tbody>
@@ -141,11 +141,11 @@ function PelangganBaris({ row, bolehKelola, idEdit, setIdEdit, setIdDetail, sega
     return (
         <>
             <tr className="border-b border-hairline/40 last:border-0 hover:bg-primary/5 transition-colors duration-200">
-                <td className="px-1.5 py-0.5 ">{row.nama}</td>
-                <td className="px-1.5 py-0.5 tnum whitespace-nowrap">{row.nomor_telepon || "-"}</td>
-                <td className="px-1.5 py-0.5 ">{row.email || "-"}</td>
+                <td className="px-3 py-2 ">{row.nama}</td>
+                <td className="px-3 py-2 tnum whitespace-nowrap">{row.nomor_telepon || "-"}</td>
+                <td className="px-3 py-2 ">{row.email || "-"}</td>
                 {bolehKelola && (
-                    <td className="px-1.5 py-0.5 ">
+                    <td className="px-3 py-2 ">
                         <div className="flex gap-2">
                             <button type="button" onClick={() => setIdDetail(row.id)} className={KELAS_TOMBOL_KECIL}>
                                 Detail
@@ -223,27 +223,31 @@ function DetailPelanggan({ id, onTutup }) {
                                 <table className="w-full text-[14px] tnum">
                                     <thead>
                                         <tr className="text-left text-ink-mute bg-canvas-soft border-b border-hairline/40">
-                                            <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Nomor</th>
-                                            <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Terima</th>
-                                            <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Selesai</th>
-                                            <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Divisi</th>
-                                            <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Persentase</th>
-                                            <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Status</th>
+                                            <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Nomor</th>
+                                            <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Nominal</th>
+                                            <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Terima</th>
+                                            <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Selesai</th>
+                                            <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Divisi</th>
+                                            <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Persentase</th>
+                                            <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Status</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {data.riwayat.map((jo) => (
                                             <tr key={jo.nomor} className="border-b border-hairline/40 last:border-0">
-                                                <td className="px-1.5 py-0.5 tnum text-[13px] text-ink-secondary whitespace-nowrap">{jo.nomor}</td>
-                                                <td className="px-1.5 py-0.5 tnum whitespace-nowrap text-ink-mute">{formatTanggal(jo.tanggal_terima)}</td>
-                                                <td className="px-1.5 py-0.5 tnum whitespace-nowrap text-ink-mute">{formatTanggal(jo.tanggal_selesai)}</td>
-                                                <td className="px-1.5 py-0.5 whitespace-nowrap text-[13px]">
+                                                <td className="px-3 py-2 tnum text-[13px] text-ink-secondary whitespace-nowrap">{jo.nomor}</td>
+                                                <td className="px-3 py-2 tnum whitespace-nowrap">
+                                                    {jo.nominal == null ? <span className="text-ink-mute">-</span> : formatRupiah(jo.nominal)}
+                                                </td>
+                                                <td className="px-3 py-2 tnum whitespace-nowrap text-ink-mute">{formatTanggal(jo.tanggal_terima)}</td>
+                                                <td className="px-3 py-2 tnum whitespace-nowrap text-ink-mute">{formatTanggal(jo.tanggal_selesai)}</td>
+                                                <td className="px-3 py-2 whitespace-nowrap text-[13px]">
                                                     {jo.divisi_pengerjaan ? LABEL_DIVISI[jo.divisi_pengerjaan] : <span className="text-ink-mute">-</span>}
                                                 </td>
-                                                <td className="px-1.5 py-0.5 ">
+                                                <td className="px-3 py-2 ">
                                                     <ProgressBar persentase={jo.persentase} />
                                                 </td>
-                                                <td className="px-1.5 py-0.5 ">
+                                                <td className="px-3 py-2 ">
                                                     <BadgeStatus status={jo.status} />
                                                 </td>
                                             </tr>
@@ -268,7 +272,7 @@ function FormUbahPelanggan({ row, onSelesai }) {
     const [state, action, pending] = useActionState(bungkus, undefined);
 
     return (
-        <form action={action} className="flex flex-col gap-3 px-1.5 py-0.5 bg-canvas-soft border-t border-hairline/40 ">
+        <form action={action} className="flex flex-col gap-3 p-3 bg-canvas-soft border-t border-hairline/40">
             <input type="hidden" name="id" value={row.id} />
             <div className="flex flex-wrap gap-3 items-end">
                 <div className="flex flex-col gap-2">

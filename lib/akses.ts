@@ -67,10 +67,18 @@ export function divisiValid(x: unknown): x is Divisi {
     return typeof x === "string" && (DAFTAR_DIVISI as string[]).includes(x);
 }
 
-export type Aksi = "tambah_job_order" | "lihat_semua_job_order" | "kelola_pelanggan" | "kelola_akun";
+export type Aksi =
+    | "tambah_job_order"
+    | "ubah_nominal"
+    | "lihat_perkembangan_nominal"
+    | "lihat_semua_job_order"
+    | "kelola_pelanggan"
+    | "kelola_akun";
 
 export const PEMBOLEH_AKSI: Record<Aksi, Divisi[]> = {
     tambah_job_order: ["admin", "manjemen"],
+    ubah_nominal: ["admin", "manjemen"],
+    lihat_perkembangan_nominal: ["admin", "manjemen"],
     lihat_semua_job_order: ["admin", "manjemen", "quality_assurance"],
     kelola_pelanggan: ["admin", "manjemen"],
     kelola_akun: ["admin"],

@@ -135,7 +135,7 @@ export default function Dashboard() {
                     <div key={m.id} className="relative flex-1 md:flex-none">
                         <ul
                             onClick={() => toggleMenu(m.id)}
-                            className={`px-1.5 py-0.5 flex justify-center md:justify-start gap-4 hover:bg-white/8 hover:cursor-pointer transition-colors duration-200 ${
+                            className={`px-3 py-2 flex justify-center md:justify-start gap-4 hover:bg-white/8 hover:cursor-pointer transition-colors duration-200 ${
                                 menuBuka === m.id ? "bg-white/12" : ""
                             }`}
                         >
@@ -159,7 +159,7 @@ export default function Dashboard() {
                                     <li
                                         key={s.id}
                                         onClick={() => bukaTab(s)}
-                                        className={`px-1.5 py-0.5 md:pl-14 whitespace-nowrap text-[14px] hover:bg-white/8 hover:cursor-pointer transition-colors duration-200 ${
+                                        className={`px-3 py-2 md:pl-14 whitespace-nowrap text-[14px] hover:bg-white/8 hover:cursor-pointer transition-colors duration-200 ${
                                             tabAktif === s.id ? "bg-primary text-white" : "text-white/70"
                                         }`}
                                     >
@@ -170,7 +170,7 @@ export default function Dashboard() {
                         </div>
                     </div>
                 ))}
-                <div className="flex items-center gap-3 px-1.5 py-0.5 ml-auto md:ml-0 md:mt-auto md:border-t md:border-white/40 md:w-full">
+                <div className="flex items-center gap-3 px-3 py-2ml-auto md:ml-0 md:mt-auto md:border-t md:border-white/40 md:w-full">
                     <div className="flex flex-col min-w-0">
                         <span className="text-[13px] truncate">{user.username}</span>
                         <span className="text-[11px] text-white/40 truncate">{LABEL_DIVISI[user.divisi]}</span>
@@ -192,7 +192,7 @@ export default function Dashboard() {
                         <div
                             key={t.id}
                             onClick={() => setTabAktif(t.id)}
-                            className={`px-1.5 py-0.5 flex items-center gap-2 shrink-0 whitespace-nowrap border-b-2 hover:cursor-pointer transition-colors duration-200 text-[14px] ${
+                            className={`px-3 py-2 flex items-center gap-2 shrink-0 whitespace-nowrap border-b-2 hover:cursor-pointer transition-colors duration-200 text-[14px] ${
                                 tabAktif === t.id
                                     ? "bg-canvas border-primary text-ink"
                                     : "border-transparent text-ink-mute hover:text-ink"
@@ -206,7 +206,7 @@ export default function Dashboard() {
                                         tutupTab(t.id);
                                     }}
                                     aria-label={`Tutup ${t.label}`}
-                                    className="px-1.5 py-0.5 text-ink-mute hover:bg-hairline hover:text-ink hover:cursor-pointer transition-colors duration-200"
+                                    className="px-2 py-1 text-ink-mute hover:bg-hairline hover:text-ink hover:cursor-pointer transition-colors duration-200"
                                 >
                                     <X size={14} />
                                 </button>
@@ -214,10 +214,10 @@ export default function Dashboard() {
                         </div>
                     ))}
                 </div>
-                <section className="px-1.5 py-0.5 flex-1 min-h-0 overflow-y-auto overscroll-contain">
-                    <h1 className="text-[22px] font-normal leading-[1.1] tracking-[-0.22px] text-ink mb-5">{tabSekarang?.label}</h1>
+                <section className="px-4 md:px-8 py-6 flex-1 min-h-0 overflow-y-auto overscroll-contain">
+                    <h1 className="text-[22px] font-normal leading-[1.1] tracking-[-0.22px] text-ink mb-6">{tabSekarang?.label}</h1>
                     {tabSekarang?.content}
-                    <footer className="mt-10 px-1.5 py-0.5 border-t border-hairline/40 text-[13px] tracking-[-0.39px] text-ink-mute">
+                    <footer className="mt-12 pt-4 border-t border-hairline/40 text-[13px] tracking-[-0.39px] text-ink-mute">
                         Dibuat oleh <span className="text-ink-secondary">PT Stakoo Teknologi Indonesia</span>
                     </footer>
                 </section>

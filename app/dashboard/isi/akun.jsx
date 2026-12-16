@@ -45,13 +45,13 @@ export default function KelolaAkun() {
                 ) : daftar.length === 0 ? (
                     <Kosong pesan="Belum ada akun." />
                 ) : (
-                    <div className="overflow-x-auto bg-canvas border border-hairline/40  shadow-lift-1">
+                    <div className="overflow-x-auto bg-canvas border border-hairline/40 shadow-lift-1">
                         <table className="w-full text-[14px]">
                             <thead>
                                 <tr className="text-left text-ink-mute bg-canvas-soft border-b border-hairline/40">
-                                    <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Username</th>
-                                    <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Divisi</th>
-                                    <th className="px-1.5 py-0.5 font-normal text-[11px] uppercase tracking-[0.1px]">Aksi</th>
+                                    <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Username</th>
+                                    <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Divisi</th>
+                                    <th className="px-3 py-2 font-normal text-[11px] uppercase tracking-[0.1px]">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -96,11 +96,11 @@ function AkunBaris({ akun, sendiri, segarkan }) {
 
     return (
         <tr className="border-b border-hairline/40 last:border-0 align-top hover:bg-primary/5 transition-colors duration-200">
-            <td className="px-1.5 py-0.5 ">
+            <td className="px-3 py-2 ">
                 {akun.username}
                 {sendiri && <span className="ml-2 text-[11px] text-ink-mute">(Anda)</span>}
             </td>
-            <td className="px-1.5 py-0.5 ">
+            <td className="px-3 py-2 ">
                 <form action={actionDivisi} className="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="id" value={akun.id} />
                     <select name="divisi" defaultValue={akun.divisi} disabled={sendiri} className={KELAS_SELECT}>
@@ -118,7 +118,7 @@ function AkunBaris({ akun, sendiri, segarkan }) {
                 </form>
                 {stateDivisi?.errors && <p className="text-[11px] text-primary mt-1">{stateDivisi.errors[0]}</p>}
             </td>
-            <td className="px-1.5 py-0.5 ">
+            <td className="px-3 py-2 ">
                 <div className="flex flex-wrap gap-2">
                     {!sendiri && (
                         <>
@@ -140,7 +140,7 @@ function AkunBaris({ akun, sendiri, segarkan }) {
                 {resetTerbuka && (
                     <form action={actionReset} className="mt-2 flex flex-wrap items-center gap-2">
                         <input type="hidden" name="id" value={akun.id} />
-                        <input name="password" type="text" placeholder="Password baru" className={`${KELAS_INPUT} px-1.5 py-0.5 w-40`} />
+                        <input name="password" type="text" placeholder="Password baru" className={`${KELAS_INPUT} w-40`} />
                         <button type="submit" disabled={pendingReset} className={KELAS_TOMBOL_KECIL}>
                             {pendingReset ? "..." : "Ubah"}
                         </button>

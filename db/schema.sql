@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS job_orders (
     tanggal_terima      DATE DEFAULT CURRENT_DATE,
     tanggal_selesai     DATE NOT NULL,
     persentase          INT NOT NULL DEFAULT 0,
+    nominal             NUMERIC(15,2),
     status              status_job_enum NOT NULL DEFAULT 'pending',
     divisi_pengerjaan   divisi_enum,
     menunggu_terima     BOOLEAN NOT NULL DEFAULT FALSE,
@@ -47,6 +48,8 @@ CREATE INDEX IF NOT EXISTS job_orders_divisi_idx ON job_orders (divisi_pengerjaa
 
 ALTER TABLE job_orders ADD COLUMN IF NOT EXISTS menunggu_terima BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE job_orders ADD COLUMN IF NOT EXISTS diterima_pada TIMESTAMPTZ;
+-- Nominal rupiah per JO. Tanpa DEFAULT → baris lama otomatis NULL (belum diisi).
+ALTER TABLE job_orders ADD COLUMN IF NOT EXISTS nominal NUMERIC(15,2);
 
 DO $$ BEGIN
     IF EXISTS (

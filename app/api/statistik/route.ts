@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifySession } from "@/lib/dal";
-import { getStatistik } from "@/lib/data";
+import { getStatistik, getPerkembanganNominal, type PerkembanganNominal } from "@/lib/data";
 import { bolehAksi, type Divisi } from "@/lib/akses";
 
 export async function GET() {
@@ -15,7 +15,11 @@ export async function GET() {
     const semua = bolehAksi(divisi, "lihat_semua_job_order");
 
     try {
-        return NextResponse.json(await getStatistik(semua ? undefined : divisi));
+        const statistik = await getStatistik(semua ? undefined : divisi);
+        const perkembangan: PerkembanganNominal | null = bolehAksi(divisi, "lihat_perkembangan_nominal")
+            ? await getPerkembanganNominal()
+            : null;
+        return NextResponse.json({ ...statistik, perkembangan });
     } catch (err) {
         console.error("Gagal memuat statistik:", err);
         return NextResponse.json({ error: "Gagal memuat data" }, { status: 500 });

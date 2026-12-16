@@ -11,6 +11,7 @@ type BentukJobOrder = {
         umum?: string[];
         pelanggan?: string[];
         nomor?: string[];
+        nominal?: string[];
         tanggal_terima?: string[];
         tanggal_selesai?: string[];
         produk?: string[];
@@ -27,6 +28,33 @@ export type StateJobOrder = BentukJobOrder | undefined;
 type StateRingkas = { errors?: string[]; berhasil?: boolean } | undefined;
 
 type BarisProduk = { nama: string; jumlah: number; keterangan: string };
+
+/**
+ * Membaca input nominal rupiah. Kosong → null (belum diisi).
+ * Mengerti gaya Indonesia: "150.000.000" / "150,5" maupun angka polos "150000000".
+ */
+function bacaNominal(raw: string): { nilai: number | null; galat?: string } {
+    const s = String(raw)
+        .trim()
+        .replace(/^rp\.?\s*/i, "")
+        .replace(/\s+/g, "");
+    if (!s) return { nilai: null };
+    if (!/^[\d.,]+$/.test(s)) return { nilai: null, galat: "Nominal hanya boleh berisi angka" };
+
+    let angka: string;
+    if (/^\d{1,3}([.,]\d{3})+$/.test(s)) {
+        angka = s.replace(/[.,]/g, ""); // "150.000.000" → pemisah ribuan
+    } else if (s.includes(",")) {
+        angka = s.replace(/\./g, "").replace(",", "."); // "1.000,50" → koma desimal
+    } else {
+        angka = s;
+    }
+
+    const nilai = Number(angka);
+    if (!Number.isFinite(nilai) || nilai < 0) return { nilai: null, galat: "Nominal tidak boleh kurang dari 0" };
+    if (nilai > 999999999999999) return { nilai: null, galat: "Nominal terlalu besar (maksimal 999.999.999.999.999)" };
+    return { nilai };
+}
 
 async function ambilJo(nomor: string) {
     const rows = await query<{
@@ -68,11 +96,13 @@ export async function tambahJobOrder(_prev: StateJobOrder, formData: FormData): 
     const tanggalTerima = String(formData.get("tanggal_terima") ?? "");
     const tanggalSelesai = String(formData.get("tanggal_selesai") ?? "");
     const nomorManual = String(formData.get("nomor") ?? "").trim();
+    const hasilNominal = bacaNominal(String(formData.get("nominal") ?? ""));
 
     const errors: BentukJobOrder["errors"] = {};
     if (!idPelanggan) errors.pelanggan = ["Pelanggan wajib dipilih"];
     if (!nomorManual) errors.nomor = ["Nomor job order wajib diisi"];
     else if (!/^\d{1,6}$/.test(nomorManual)) errors.nomor = ["Nomor harus berupa angka 1-6 digit (contoh: 0001)"];
+    if (hasilNominal.galat) errors.nominal = [hasilNominal.galat];
     if (!tanggalTerima) errors.tanggal_terima = ["Tanggal terima wajib diisi"];
     if (!tanggalSelesai) errors.tanggal_selesai = ["Tanggal selesai wajib diisi"];
     if (!errors.tanggal_terima && !errors.tanggal_selesai && tanggalSelesai < tanggalTerima) {
@@ -92,9 +122,9 @@ export async function tambahJobOrder(_prev: StateJobOrder, formData: FormData): 
             const ada = await q("SELECT 1 FROM job_orders WHERE nomor = $1", [kode]);
             if (ada.length > 0) return null;
             await q(
-                `INSERT INTO job_orders (nomor, id_pelanggan, tanggal_terima, tanggal_selesai, divisi_pengerjaan, menunggu_terima, persentase)
-                 VALUES ($1, $2, $3::date, $4::date, 'desainer', TRUE, $5)`,
-                [kode, idPelanggan, tanggalTerima, tanggalSelesai, persentaseDivisi("desainer")]
+                `INSERT INTO job_orders (nomor, id_pelanggan, tanggal_terima, tanggal_selesai, divisi_pengerjaan, menunggu_terima, persentase, nominal)
+                 VALUES ($1, $2, $3::date, $4::date, 'desainer', TRUE, $5, $6)`,
+                [kode, idPelanggan, tanggalTerima, tanggalSelesai, persentaseDivisi("desainer"), hasilNominal.nilai]
             );
             for (const p of hasilProduk.data!) {
                 await q(
@@ -119,6 +149,34 @@ export async function tambahJobOrder(_prev: StateJobOrder, formData: FormData): 
         if ((err as { code?: string })?.code === "23505") {
             return { errors: { nomor: [`Nomor ${kode} sudah digunakan, silakan ganti`] } };
         }
+        return { errors: { umum: ["Gagal menyimpan, coba lagi"] } };
+    }
+}
+
+export async function ubahNominal(_prev: StateJobOrder, formData: FormData): Promise<StateJobOrder> {
+    const user = await getCurrentUser();
+    if (!bolehAksi(user.divisi, "ubah_nominal")) return { errors: { nominal: ["Anda tidak berwenang mengubah nominal"] } };
+
+    const nomor = String(formData.get("nomor") ?? "");
+    const hasil = bacaNominal(String(formData.get("nominal") ?? ""));
+    if (hasil.galat) return { errors: { nominal: [hasil.galat] } };
+
+    const jo = await ambilJo(nomor);
+    if (!jo) return { errors: { umum: ["Job order tidak ditemukan"] } };
+
+    const terbaca = hasil.nilai === null ? "dikosongkan (null)" : `Rp ${hasil.nilai.toLocaleString("id-ID")}`;
+
+    try {
+        await query("UPDATE job_orders SET nominal = $1 WHERE nomor = $2", [hasil.nilai, nomor]);
+        await catatAksi({
+            userId: user.id,
+            username: user.username,
+            aksi: "ubah_nominal",
+            detail: `Nominal ${nomor} ${terbaca}`,
+        });
+        return { berhasil: true, pesan: hasil.nilai === null ? "Nominal dikosongkan." : "Nominal diperbarui." };
+    } catch (err) {
+        console.error("Gagal ubah nominal JO:", err);
         return { errors: { umum: ["Gagal menyimpan, coba lagi"] } };
     }
 }

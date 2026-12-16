@@ -21,6 +21,7 @@ export type JobOrderRow = {
     tanggal_terima: string;
     tanggal_selesai: string;
     persentase: number;
+    nominal: number | null;
     status: "pending" | "proses" | "selesai" | "dibatalkan";
     divisi_pengerjaan: Divisi | null;
     menunggu_terima: boolean;
@@ -102,6 +103,44 @@ export async function getStatistikBulanan(lingkupDivisi?: Divisi): Promise<{ bul
     );
 }
 
+export type PerkembanganBaris = {
+    periode: string; // "YYYY-MM" (bulanan) atau "YYYY" (tahunan)
+    total: number; // jumlah nominal, baris tanpa nominal ikut terhitung sebagai 0
+    jumlah: number; // jumlah JO yang nominalnya terisi
+    tanpaNominal: number; // jumlah JO yang nominalnya masih kosong
+};
+
+export type PerkembanganNominal = {
+    bulanan: PerkembanganBaris[];
+    tahunan: PerkembanganBaris[];
+};
+
+/**
+ * Perkembangan nominal per bulan & per tahun (semua status JO,
+ * dihitung dari tanggal terima; nominal NULL tidak ikut menjumlah).
+ */
+export async function getPerkembanganNominal(): Promise<PerkembanganNominal> {
+    const bulanan = await query<PerkembanganBaris>(
+        `SELECT to_char(date_trunc('month', tanggal_terima), 'YYYY-MM') AS periode,
+                COALESCE(SUM(nominal), 0)::float8 AS total,
+                COUNT(nominal)::int AS jumlah,
+                (COUNT(*) - COUNT(nominal))::int AS "tanpaNominal"
+         FROM job_orders
+         GROUP BY 1
+         ORDER BY 1`
+    );
+    const tahunan = await query<PerkembanganBaris>(
+        `SELECT to_char(date_trunc('year', tanggal_terima), 'YYYY') AS periode,
+                COALESCE(SUM(nominal), 0)::float8 AS total,
+                COUNT(nominal)::int AS jumlah,
+                (COUNT(*) - COUNT(nominal))::int AS "tanpaNominal"
+         FROM job_orders
+         GROUP BY 1
+         ORDER BY 1`
+    );
+    return { bulanan, tahunan };
+}
+
 export type SaringanJobOrder = {
     cari?: string;
     status?: string;
@@ -127,7 +166,7 @@ export async function getJobOrders(saringan: SaringanJobOrder = {}): Promise<Job
     const where = kondisi.length ? `WHERE ${kondisi.join(" AND ")}` : "";
     return query<JobOrderRow>(
         `SELECT jo.nomor, jo.id_pelanggan, p.nama AS nama_pelanggan, jo.tanggal_terima, jo.tanggal_selesai,
-                jo.persentase, jo.status, jo.divisi_pengerjaan, jo.menunggu_terima, jo.diterima_pada
+                jo.persentase, jo.nominal::float8 AS nominal, jo.status, jo.divisi_pengerjaan, jo.menunggu_terima, jo.diterima_pada
          FROM job_orders jo
          JOIN pelanggan p ON p.id = jo.id_pelanggan
          ${where}
@@ -166,7 +205,7 @@ export async function getPelangganById(id: string): Promise<PelangganRow | null>
 export async function getJobOrdersPelanggan(idPelanggan: string): Promise<JobOrderRow[]> {
     return query<JobOrderRow>(
         `SELECT jo.nomor, jo.id_pelanggan, p.nama AS nama_pelanggan, jo.tanggal_terima, jo.tanggal_selesai,
-                jo.persentase, jo.status, jo.divisi_pengerjaan, jo.menunggu_terima, jo.diterima_pada
+                jo.persentase, jo.nominal::float8 AS nominal, jo.status, jo.divisi_pengerjaan, jo.menunggu_terima, jo.diterima_pada
          FROM job_orders jo
          JOIN pelanggan p ON p.id = jo.id_pelanggan
          WHERE jo.id_pelanggan = $1

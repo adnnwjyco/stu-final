@@ -98,8 +98,8 @@ async function seed() {
         const nomor2 = `PRP/${tanggal2.getFullYear()}/${BULAN_ROMAWI[tanggal2.getMonth()]}/0002`;
 
         const j1 = await pool.query(
-            `INSERT INTO job_orders (nomor, id_pelanggan, tanggal_terima, tanggal_selesai, persentase, status, divisi_pengerjaan)
-             VALUES ($1, $2, $3::date, $4::date, 40, 'proses', 'desainer')
+            `INSERT INTO job_orders (nomor, id_pelanggan, tanggal_terima, tanggal_selesai, persentase, status, divisi_pengerjaan, nominal)
+             VALUES ($1, $2, $3::date, $4::date, 40, 'proses', 'desainer', 150000000)
              RETURNING nomor`,
             [nomor1, pelId, iso(tanggal1), iso(tanggal3)]
         );
@@ -110,8 +110,8 @@ async function seed() {
             [j1.rows[0].nomor]
         );
         const j2 = await pool.query(
-            `INSERT INTO job_orders (nomor, id_pelanggan, tanggal_terima, tanggal_selesai, persentase, status, divisi_pengerjaan)
-             VALUES ($1, $2, $3::date, $4::date, 100, 'selesai', NULL)
+            `INSERT INTO job_orders (nomor, id_pelanggan, tanggal_terima, tanggal_selesai, persentase, status, divisi_pengerjaan, nominal)
+             VALUES ($1, $2, $3::date, $4::date, 100, 'selesai', NULL, NULL)
              RETURNING nomor`,
             [nomor2, pelId, iso(tanggal2), iso(tanggal4)]
         );
